@@ -37,13 +37,17 @@ func main() {
 		e := telegram.Electricity
 
 		kWh := e.KWh + e.KWhLow - e.KWhOut - e.KWhOutLow
-		dm3 := telegram.Gas.LastRecord.Value
+		// A meter without a (paired) gas meter has no gas readings.
+		gas := "U"
+		if g := telegram.Gas; g != nil {
+			gas = fmt.Sprint(int64(g.LastRecord.Value * 1000))
+		}
 
 		fmt.Println("multigraph p1_kWh")
 		fmt.Printf("kWh.value %d\n", int64(kWh*1000*60*60))
 		fmt.Println("")
 		fmt.Println("multigraph p1_dm3")
-		fmt.Printf("dm3.value %d\n", int64(dm3*1000))
+		fmt.Printf("dm3.value %s\n", gas)
 		return
 	}
 
@@ -54,6 +58,7 @@ func main() {
 		fmt.Println("graph_category P1")
 		fmt.Println("kWh.label Watt")
 		fmt.Println("kWh.type DERIVE")
+		fmt.Println("kWh.min 0") // a new meter starts at 0
 		fmt.Println("")
 		fmt.Println("multigraph p1_dm3")
 		fmt.Println("graph_title gas usage")
@@ -62,6 +67,7 @@ func main() {
 		fmt.Println("graph_category P1")
 		fmt.Println("dm3.label dm3/h")
 		fmt.Println("dm3.type DERIVE")
+		fmt.Println("dm3.min 0")
 		return
 	}
 
